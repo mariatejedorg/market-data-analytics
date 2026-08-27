@@ -1,96 +1,96 @@
-# 📊 Proyecto 1 — Análisis de Datos de Mercado en Python
+# 📊 Market Data Analytics
 
-> Convertir precios de mercado en insights claros de rentabilidad, riesgo y diversificación — la tarea central de un Quant Analyst (Sales).
+> Turning market prices into clear risk and return insights — the core task of a Quantitative Analyst (Sales).
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-data-150458?logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-dashboard-3F4F75?logo=plotly&logoColor=white)
-![yfinance](https://img.shields.io/badge/yfinance-datos%20de%20mercado-blueviolet)
+![yfinance](https://img.shields.io/badge/yfinance-market%20data-blueviolet)
 
 ---
 
-## Qué hace
+## What it does
 
-Descarga precios históricos diarios (~3 años) de una cesta de 10 activos con `yfinance`, calcula métricas de rentabilidad, volatilidad y drawdown por activo y la matriz de correlación entre todos ellos, y lo presenta en un **dashboard interactivo** además de gráficos estáticos.
+Downloads ~3 years of daily historical prices for a 10-asset basket via `yfinance`, computes return, volatility and drawdown metrics per asset and the full correlation matrix between them, and presents it all in an **interactive dashboard** alongside static charts.
 
-## Vista previa del dashboard
+## Dashboard preview
 
-| Evolución normalizada | Matriz de correlación | Rentabilidad vs. volatilidad |
+| Normalized performance | Correlation matrix | Return vs. volatility |
 |---|---|---|
-| ![Evolución de precios](outputs/precios_normalizados.png) | ![Correlaciones](outputs/heatmap_correlaciones.png) | ![Riesgo-rentabilidad](outputs/riesgo_rentabilidad.png) |
+| ![Normalized prices](outputs/precios_normalizados.png) | ![Correlations](outputs/heatmap_correlaciones.png) | ![Risk-return](outputs/riesgo_rentabilidad.png) |
 
-La versión interactiva completa —con tooltips, zoom y tarjetas de KPI— está en [`outputs/dashboard.html`](outputs/dashboard.html): ábrelo con doble clic, no necesita servidor.
+The full interactive version — with tooltips, zoom and KPI cards — is in [`outputs/dashboard.html`](outputs/dashboard.html): just double-click to open it, no server required.
 
-## Activos analizados
+## Assets analyzed
 
-| Activo | Ticker | Tipo |
+| Asset | Ticker | Type |
 |---|---|---|
-| IBEX 35 | `^IBEX` | Índice |
-| S&P 500 | `^GSPC` | Índice |
-| Banco Santander | `SAN.MC` | Acción |
-| Inditex | `ITX.MC` | Acción |
-| Iberdrola | `IBE.MC` | Acción |
-| Repsol | `REP.MC` | Acción |
-| ASML | `ASML.AS` | Acción |
-| SAP | `SAP.DE` | Acción |
-| LVMH | `MC.PA` | Acción |
-| Airbus | `AIR.PA` | Acción |
+| IBEX 35 | `^IBEX` | Index |
+| S&P 500 | `^GSPC` | Index |
+| Banco Santander | `SAN.MC` | Stock |
+| Inditex | `ITX.MC` | Stock |
+| Iberdrola | `IBE.MC` | Stock |
+| Repsol | `REP.MC` | Stock |
+| ASML | `ASML.AS` | Stock |
+| SAP | `SAP.DE` | Stock |
+| LVMH | `MC.PA` | Stock |
+| Airbus | `AIR.PA` | Stock |
 
-## Estructura del proyecto
+## Project structure
 
 ```
-proyecto-1-analisis-mercado/
+market-data-analytics/
 ├── README.md
 ├── requirements.txt
-├── data/               <- caché de precios descargados (prices.csv)
-├── notebooks/          <- exploración en Jupyter
+├── data/               <- cached downloaded prices (prices.csv)
+├── notebooks/          <- Jupyter exploration
 ├── src/
-│   ├── data.py          <- descarga y caché de precios (yfinance)
-│   ├── metrics.py        <- rentabilidad, volatilidad, drawdown, correlación
-│   ├── visualize.py       <- gráficos estáticos (matplotlib/seaborn) -> outputs/*.png
-│   ├── dashboard.py        <- dashboard interactivo (Plotly) -> outputs/dashboard.html
-│   └── main.py              <- orquesta todo el pipeline
-└── outputs/            <- gráficos y dashboard generados
+│   ├── data.py          <- price download & caching (yfinance)
+│   ├── metrics.py        <- return, volatility, drawdown, correlation
+│   ├── visualize.py       <- static charts (matplotlib/seaborn) -> outputs/*.png
+│   ├── dashboard.py        <- interactive dashboard (Plotly) -> outputs/dashboard.html
+│   └── main.py              <- orchestrates the whole pipeline
+└── outputs/            <- generated charts and dashboard
 ```
 
-## Cómo ejecutarlo
+## How to run it
 
 ```bash
 python -m venv venv
-source venv/bin/activate  # en Windows: venv\Scripts\activate
+source venv/bin/activate  # on Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python src/main.py
 ```
 
-Al terminar, la consola imprime la tabla resumen y la matriz de correlación, y se generan en `outputs/`:
-- `precios_normalizados.png`, `heatmap_correlaciones.png`, `riesgo_rentabilidad.png` — gráficos estáticos (para el post de LinkedIn)
-- `dashboard.html` — dashboard interactivo autocontenido
+On completion, the console prints the summary table and the correlation matrix, and the following are generated in `outputs/`:
+- `precios_normalizados.png`, `heatmap_correlaciones.png`, `riesgo_rentabilidad.png` — static charts (for a LinkedIn post)
+- `dashboard.html` — self-contained interactive dashboard
 
-Los precios descargados se cachean en `data/prices.csv` para no volver a llamar a la API en cada ejecución; bórralo si quieres forzar una descarga nueva.
+Downloaded prices are cached in `data/prices.csv` so the API isn't hit on every run; delete it to force a fresh download.
 
-### Nota sobre certificados SSL
-Si `yfinance` falla con un error de tipo `CERTIFICATE_VERIFY_FAILED`, suele deberse a un antivirus que inspecciona el tráfico HTTPS (p. ej. Norton). `src/data.py` detecta automáticamente si existe un bundle de certificados personalizado en `.certs/cacert.pem` (no versionado, específico de cada máquina) y lo usa; si no existe, usa la verificación estándar.
+### A note on SSL certificates
+If `yfinance` fails with a `CERTIFICATE_VERIFY_FAILED`-style error, it's usually caused by an antivirus that inspects HTTPS traffic (e.g. Norton). `src/data.py` automatically detects a custom certificate bundle at `.certs/cacert.pem` (not version-controlled, machine-specific) and uses it if present; otherwise it falls back to standard verification.
 
-## Métricas calculadas
+## Metrics computed
 
-| Métrica | Fórmula / definición |
+| Metric | Formula / definition |
 |---|---|
-| Retorno logarítmico diario | `log(P_t / P_t-1)` |
-| Rentabilidad anualizada (CAGR) | `(P_final / P_inicial)^(1/años) - 1` |
-| Volatilidad anualizada | `desviación típica de retornos diarios × √252` |
-| Máximo drawdown | mayor caída porcentual desde un máximo histórico hasta un mínimo posterior |
-| Correlación | correlación de Pearson entre retornos diarios, por pares de activos |
+| Daily log return | `log(P_t / P_t-1)` |
+| Annualized return (CAGR) | `(P_final / P_initial)^(1/years) - 1` |
+| Annualized volatility | `std. dev. of daily returns × √252` |
+| Maximum drawdown | largest percentage decline from a historical peak to a subsequent trough |
+| Correlation | Pearson correlation between daily returns, pairwise across assets |
 
-## Conclusiones clave
-_(sobre los últimos ~3 años de datos, a fecha de ejecución)_
+## Key findings
+_(over the last ~3 years of data, as of the run date)_
 
-- **Banco Santander** fue el activo con mejor relación rentabilidad/riesgo del periodo: +56% anualizado con una volatilidad (29%) similar a la de otros valores del IBEX, y un drawdown máximo contenido (-21%) frente a otros bancarios/industriales comparables.
-- Los índices (**IBEX 35** y **S&P 500**) ofrecieron, como cabía esperar, la volatilidad más baja de toda la cesta (15% y 14.8%) gracias a la diversificación interna — confirma por qué invertir en un índice reduce riesgo frente a una acción individual.
-- **LVMH** fue el único activo con rentabilidad anualizada negativa (-15%) y el mayor drawdown de la cesta (-48%), reflejo del enfriamiento del sector lujo europeo en el periodo analizado.
-- La correlación entre **Banco Santander e IBEX 35** es muy alta (0.85) — lógico dado su peso en el índice — mientras que **Repsol** se mueve de forma casi independiente del resto de la cesta (correlaciones cercanas a 0), lo que la convertiría en una buena candidata de diversificación dentro de una cartera con estos activos.
+- **Banco Santander** had the best risk-adjusted return of the period: +56% annualized with volatility (29%) comparable to other IBEX names, and a contained maximum drawdown (-21%) versus similar banking/industrial peers.
+- The indices (**IBEX 35** and **S&P 500**), as expected, showed the lowest volatility of the whole basket (15% and 14.8%) thanks to internal diversification — confirming why holding an index reduces risk relative to a single stock.
+- **LVMH** was the only asset with a negative annualized return (-15%) and the largest drawdown in the basket (-48%), reflecting the cooling of the European luxury sector over the period.
+- The correlation between **Banco Santander and the IBEX 35** is very high (0.85) — expected given its index weight — while **Repsol** moves almost independently from the rest of the basket (correlations near 0), which would make it a good diversification candidate within a portfolio of these assets.
 
-## Conceptos para poder explicar en entrevista
+## Concepts to be able to explain in an interview
 
-- Rentabilidad logarítmica vs. simple, y por qué los log-retornos son aditivos en el tiempo.
-- Por qué la volatilidad se anualiza con `√252` (la varianza de retornos independientes escala linealmente con el tiempo).
-- Qué mide una matriz de correlación y por qué importa para la diversificación de una cartera.
+- Logarithmic vs. simple returns, and why log returns are additive over time.
+- Why volatility is annualized with `√252` (the variance of independent returns scales linearly with time).
+- What a correlation matrix measures and why it matters for portfolio diversification.
