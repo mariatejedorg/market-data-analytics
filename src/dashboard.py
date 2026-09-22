@@ -1,5 +1,6 @@
 """Dashboard HTML interactivo con Plotly: un único archivo autocontenido en outputs/."""
 
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -288,6 +289,8 @@ def build_dashboard(
     date_start = norm_prices.index.min().strftime("%b %Y")
     date_end = norm_prices.index.max().strftime("%b %Y")
 
+    run_timestamp = datetime.now().strftime("%d/%m/%Y %H:%M")
+
     page = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -385,7 +388,7 @@ def build_dashboard(
   <div class="hero-inner">
     <h1>Análisis de Datos de Mercado</h1>
     <p>Rentabilidad, volatilidad y correlación de una cesta de {n_assets} activos europeos, españoles y de referencia global.</p>
-    <div class="meta">{date_start} — {date_end} · datos diarios vía yfinance</div>
+    <div class="meta">{date_start} — {date_end} · datos diarios vía yfinance · Última ejecución: {run_timestamp}</div>
   </div>
 </div>
 
