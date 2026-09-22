@@ -1,5 +1,6 @@
 """Descarga de precios históricos con yfinance."""
 
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -35,6 +36,12 @@ TICKERS = {
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
+# Los precios son una serie diaria: una caché de semanas de antigüedad puede
+# servir sin avisar un rango de fechas que ya no llega a "hoy". Se considera
+# fresca durante un día; pasado ese tiempo se intenta descargar de nuevo y solo
+# se recurre a la caché vieja si la descarga falla (p. ej. yfinance caído).
+CACHE_MAX_AGE = timedelta(days=1)
+
 
 def download_prices(tickers: list[str], period: str = "3y") -> pd.DataFrame:
     """Descarga precios de cierre ajustado diarios para una lista de tickers.
@@ -54,16 +61,30 @@ def download_prices(tickers: list[str], period: str = "3y") -> pd.DataFrame:
 
 
 def load_or_download_prices(tickers: list[str], period: str = "3y") -> pd.DataFrame:
-    """Usa la caché en data/prices.csv si existe; si no, descarga y la guarda."""
+    """Usa la caché en data/prices.csv si es reciente (< CACHE_MAX_AGE); si no,
+    descarga datos frescos y solo recurre a la caché vieja si la descarga falla.
+    """
     DATA_DIR.mkdir(exist_ok=True)
     cache_path = DATA_DIR / "prices.csv"
 
-    if cache_path.exists():
+    cache_is_fresh = (
+        cache_path.exists()
+        and datetime.now() - datetime.fromtimestamp(cache_path.stat().st_mtime) < CACHE_MAX_AGE
+    )
+    if cache_is_fresh:
         prices = pd.read_csv(cache_path, index_col=0, parse_dates=True)
         if set(tickers).issubset(prices.columns):
             return prices[tickers]
 
-    prices = download_prices(tickers, period=period)
+    try:
+        prices = download_prices(tickers, period=period)
+    except Exception:
+        if cache_path.exists():
+            cached = pd.read_csv(cache_path, index_col=0, parse_dates=True)
+            if set(tickers).issubset(cached.columns):
+                return cached[tickers]
+        raise
+
     prices.to_csv(cache_path)
     return prices
 
