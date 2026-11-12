@@ -6,6 +6,7 @@
 ![pandas](https://img.shields.io/badge/pandas-data-150458?logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-dashboard-3F4F75?logo=plotly&logoColor=white)
 ![yfinance](https://img.shields.io/badge/yfinance-market%20data-blueviolet)
+![tests](https://github.com/mariatejedorg/market-data-analytics/actions/workflows/tests.yml/badge.svg)
 
 ---
 
@@ -70,6 +71,15 @@ Downloaded prices are cached in `data/prices.csv` so the API isn't hit on every 
 
 ### A note on SSL certificates
 If `yfinance` fails with a `CERTIFICATE_VERIFY_FAILED`-style error, it's usually caused by an antivirus that inspects HTTPS traffic (e.g. Norton). `src/data.py` automatically detects a custom certificate bundle at `.certs/cacert.pem` (not version-controlled, machine-specific) and uses it if present; otherwise it falls back to standard verification.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+They check every metric against a case that can be worked out by hand (log returns, CAGR, annualised volatility, maximum drawdown, correlation), the price-cache rules (fresh cache, stale cache, failed download) and that the charts and the dashboard are produced. The tests run offline on synthetic data: they never download anything and never write into `outputs/` or `data/`.
 
 ## Metrics computed
 
