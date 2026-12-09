@@ -68,14 +68,6 @@ def test_annualized_return_is_close_to_the_true_growth_rate():
     assert annualized_return(prices)["A"] == pytest.approx(0.10, abs=1e-3)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "annualized_return usa len(prices)/252 como número de años, pero N precios solo "
-        "contienen N-1 retornos: sobre exactamente un año (253 precios) el CAGR sale "
-        "por debajo del real (9.96% en vez de 10%). El efecto se diluye con más historia."
-    ),
-)
 def test_annualized_return_is_exact_over_exactly_one_year():
     days = np.arange(TRADING_DAYS_PER_YEAR + 1)
     prices = _prices({"A": list(100 * 1.10 ** (days / TRADING_DAYS_PER_YEAR))})

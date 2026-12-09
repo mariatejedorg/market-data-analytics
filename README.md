@@ -91,6 +91,10 @@ They check every metric against a case that can be worked out by hand (log retur
 | Maximum drawdown | largest percentage decline from a historical peak to a subsequent trough |
 | Correlation | Pearson correlation between daily returns, pairwise across assets |
 
+## Correction (December 2026)
+
+`metrics.annualized_return` measured the period as `len(series) / 252` years, but N daily observations contain only N − 1 daily returns, so the elapsed time was overstated by one session and every annualized return came out slightly low (exactly one year of +10% growth gave 9.96%). It now uses `(len(series) − 1) / 252`, and the test that pinned the bug passes as a normal test. On the same cached data (to 25 September 2026) the annualized returns move by 0.02 to 0.06 points (IBEX 35 +27.22% → +27.26%); nothing in the findings below changes.
+
 ## Key findings
 _(over the last ~3 years of data, as of the run date)_
 

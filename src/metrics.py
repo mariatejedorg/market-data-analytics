@@ -22,7 +22,8 @@ def normalized_prices(prices: pd.DataFrame, base: float = 100.0) -> pd.DataFrame
 
 def annualized_return(prices: pd.DataFrame) -> pd.Series:
     """Rentabilidad anualizada CAGR a partir del precio inicial y final."""
-    n_years = len(prices) / TRADING_DAYS_PER_YEAR
+    # N observaciones contienen N - 1 retornos diarios: ese es el tiempo transcurrido.
+    n_years = (len(prices) - 1) / TRADING_DAYS_PER_YEAR
     total_return = prices.iloc[-1] / prices.iloc[0]
     return total_return ** (1 / n_years) - 1
 
